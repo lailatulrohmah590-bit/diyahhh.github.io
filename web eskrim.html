@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kedai Eskrim Pelangi - Ceria & Segar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            scroll-behavior: smooth; 
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #ffecd2, #a1c4fd, #c2e9fb, #d4fc79);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            background-attachment: fixed;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .cart-modal, .rating-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .star-rating button, .form-star-rating button {
+            font-size: 2rem;
+            color: #d1d5db;
+            transition: color 0.2s;
+        }
+        .star-rating button.active, .form-star-rating button.active {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="fixed w-full z-50 bg-white/20 backdrop-blur-md border-b border-white/30">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-pink-600">🌈 Kedai Eskrim Pelangi</div>
+            <div class="hidden md:flex space-x-6 font-semibold text-gray-800">
+                <a href="#home" class="hover:text-pink-500">Beranda</a>
+                <a href="#menu" class="hover:text-pink-500">Menu</a>
+                <a href="#info" class="hover:text-pink-500">Info</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="bg-white/50 px-3 py-1 rounded-full text-xs font-bold">
+                    👥 <span id="visitorCount">0</span>
+                </div>
+                <button onclick="toggleCart()" class="relative bg-pink-500 p-2 rounded-full text-white shadow-lg">
+                    🛒 <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-[10px] px-1.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="h-screen flex flex-col items-center justify-center text-center px-4">
+        <div class="floating mb-6 text-8xl">🍦</div>
+        <h1 class="text-5xl md:text-7xl font-bold text-pink-700 mb-4 animate__animated animate__zoomIn">Kedai Eskrim Pelangi</h1>
+        <p class="text-xl md:text-2xl text-pink-900 mb-8 animate__animated animate__fadeIn">Nikmati Kesegaran Susu Sapi Murni 100%</p>
+        <a href="#menu" class="bg-pink-600 text-white px-10 py-4 rounded-full font-bold hover:bg-pink-700 transition transform hover:scale-110">Mulai Belanja</a>
+    </section>
+
+    <section id="menu" class="py-5 px-6">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-center text-pink-600 mb-12">Menu & Harga</h2>
+            <div class="grid md:grid-cols-3 gap-10">
+                
+                <!-- STRAWBERRY -->
+                <div class="glass-card rounded-3xl overflow-hidden shadow-lg p-4">
+                    <div class="bg-gray-200 h-64 rounded-2xl mb-4 flex items-center justify-center overflow-hidden">
+                        <img src="eskrim strobery.jpeg" alt="Strawberry" class="hover:scale-110 transition duration-500 object-cover h-full w-full">
+                    </div>
+                    <p class="text-center italic text-pink-600 text-sm mb-2 font-medium">"Segarnya strawberry asli bikin harimu ceria!"</p>
+                    <div class="text-center">
+                        <h3 class="font-bold text-xl">Setrobery Susu</h3>
+                        <p class="text-pink-600 font-bold text-lg">Rp 2.000 <span class="text-xs text-gray-500 font-normal">/ PCS</span></p>
+                        <div class="flex flex-col items-center gap-1 mt-2">
+                            <p class="text-[11px] text-gray-500 font-semibold bg-pink-50 rounded-full py-1 px-4">🔥 Terjual: <span id="sold-count-Strawberry">0</span></p>
+                            <div class="flex items-center space-x-1 text-sm">
+                                <span class="text-amber-500 font-bold">⭐ <span id="rating-val-Strawberry">0.0</span></span>
+                                <span class="text-[10px] text-gray-400">(<span id="rating-count-Strawberry">0</span> ulasan)</span>
+                            </div>
+                        </div>
+                        <button onclick="addToCart('Strawberry', 2000)" class="mt-3 bg-pink-500 text-white px-6 py-2 rounded-full text-sm hover:bg-pink-600 shadow-md">+ Keranjang</button>
+                    </div>
+                </div>
+
+                <!-- COKLAT -->
+                <div class="glass-card rounded-3xl overflow-hidden shadow-lg p-4">
+                    <div class="bg-gray-200 h-64 rounded-2xl mb-4 flex items-center justify-center overflow-hidden">
+                        <img src="saad.jpg" alt="Coklat" class="hover:scale-110 transition duration-500 object-cover h-full w-full">
+                    </div>
+                    <p class="text-center italic text-pink-600 text-sm mb-2 font-medium">"Manisnya coklat lumer yang tak terlupakan."</p>
+                    <div class="text-center">
+                        <h3 class="font-bold text-xl">Coklat Susu</h3>
+                        <p class="text-pink-600 font-bold text-lg">Rp 5.000 <span class="text-xs text-gray-500 font-normal">/ PER CONE</span></p>
+                        <div class="flex flex-col items-center gap-1 mt-2">
+                            <p class="text-[11px] text-gray-500 font-semibold bg-pink-50 rounded-full py-1 px-4">🔥 Terjual: <span id="sold-count-Coklat">0</span></p>
+                            <div class="flex items-center space-x-1 text-sm">
+                                <span class="text-amber-500 font-bold">⭐ <span id="rating-val-Coklat">0.0</span></span>
+                                <span class="text-[10px] text-gray-400">(<span id="rating-count-Coklat">0</span> ulasan)</span>
+                            </div>
+                        </div>
+                        <button onclick="addToCart('Coklat', 5000)" class="mt-3 bg-pink-500 text-white px-6 py-2 rounded-full text-sm hover:bg-pink-600 shadow-md">+ Keranjang</button>
+                    </div>
+                </div>
+
+                <!-- OREO -->
+                <div class="glass-card rounded-3xl overflow-hidden shadow-lg p-4">
+                    <div class="bg-gray-200 h-64 rounded-2xl mb-4 flex items-center justify-center overflow-hidden">
+                        <img src="Oreo Ice Cream Recipe - Instacart.jpg" alt="Oreo" class="hover:scale-110 transition duration-500 object-cover h-full w-full">
+                    </div>
+                    <p class="text-center italic text-pink-600 text-sm mb-2 font-medium">"Kombinasi klasik vanila dan biskuit renyah."</p>
+                    <div class="text-center">
+                        <h3 class="font-bold text-xl">Vanila Oreo</h3>
+                        <p class="text-pink-600 font-bold text-lg">Rp 8.000 <span class="text-xs text-gray-500 font-normal">/ PER CUP</span></p>
+                        <div class="flex flex-col items-center gap-1 mt-2">
+                            <p class="text-[11px] text-gray-500 font-semibold bg-pink-50 rounded-full py-1 px-4">🔥 Terjual: <span id="sold-count-Oreo">0</span></p>
+                            <div class="flex items-center space-x-1 text-sm">
+                                <span class="text-amber-500 font-bold">⭐ <span id="rating-val-Oreo">0.0</span></span>
+                                <span class="text-[10px] text-gray-400">(<span id="rating-count-Oreo">0</span> ulasan)</span>
+                            </div>
+                        </div>
+                        <button onclick="addToCart('Oreo', 8000)" class="mt-3 bg-pink-500 text-white px-6 py-2 rounded-full text-sm hover:bg-pink-600 shadow-md">+ Keranjang</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="info" class="py-20 px-6">
+        <div class="container mx-auto glass-card p-10 rounded-3xl shadow-2xl">
+            <div class="grid md:grid-cols-2 gap-12">
+                
+                <div>  
+                    <h2 class="text-3xl font-bold text-pink-600 mb-6">Info Pemesanan</h2>
+                    <div class="space-y-4 mb-8">
+                        <div class="bg-white/50 p-4 rounded-xl border-l-4 border-pink-500">
+                            <strong>📦 Pengiriman Jauh:</strong> Harus memakai Box agar tidak mencair.
+                        </div>
+                        <div class="bg-white/50 p-4 rounded-xl border-l-4 border-blue-500">
+                            <strong>🚚 Online:</strong> Min. 3 pcs (Akan diantar) ongkir 2k (3-4km)
+                        </div>
+                        <div class="bg-white/50 p-4 rounded-xl border-l-4 border-green-500">
+                            <strong>🏠 Beli 1 Pcs:</strong> Ambil sendiri di dusun sagaran desa jamintoro.
+                        </div>
+                    </div>
+
+                    <div class="bg-white/80 p-6 rounded-2xl border border-gray-200 shadow-sm">
+                        <h3 class="font-bold text-gray-800 text-lg mb-2">✍️ Beri Ulasan Produk</h3>
+                        
+                        <div class="mb-3">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Panggilan:</label>
+                            <input type="text" id="reviewerName" class="w-full px-3 py-2 text-sm bg-gray-50 border rounded-lg focus:outline-none" placeholder="Budi">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Pilih Produk:</label>
+                            <select id="productSelect" class="w-full px-3 py-2 text-sm bg-gray-50 border rounded-lg focus:outline-none">
+                                <option value="Strawberry">Setrobery Susu</option>
+                                <option value="Coklat">Coklat Susu</option>
+                                <option value="Oreo">Vanila Oreo</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Rating Bintang:</label>
+                            <div class="form-star-rating flex space-x-1">
+                                <button onclick="setFormRating(1)" class="f-star">★</button>
+                                <button onclick="setFormRating(2)" class="f-star">★</button>
+                                <button onclick="setFormRating(3)" class="f-star">★</button>
+                                <button onclick="setFormRating(4)" class="f-star">★</button>
+                                <button onclick="setFormRating(5)" class="f-star">★</button>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Komentar:</label>
+                            <textarea id="reviewerComment" rows="2" class="w-full px-3 py-2 text-sm bg-gray-50 border rounded-lg focus:outline-none" placeholder="Enak banget!"></textarea>
+                        </div>
+
+                        <button onclick="submitFormComment()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg text-sm transition">Kirim Ulasan</button>
+                        
+                        <div class="mt-6">
+                            <h4 class="font-bold text-xs uppercase text-gray-400 mb-2">Daftar Komentar</h4>
+                            <div id="commentsWrapper" class="space-y-3 max-h-48 overflow-y-auto">
+                                <p class="text-xs text-gray-400 italic">Belum ada ulasan...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full text-center flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold mb-4 text-xl text-blue-700">Grafik Penjualan Terkini</h3>
+                        <div class="chart-container">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-white/60 p-4 rounded-2xl shadow-sm border border-white">
+                        <h4 class="font-bold text-gray-700">⭐ Total Skor Kepuasan Toko</h4>
+                        <p class="text-3xl font-bold text-amber-500 mt-1"><span id="avgRatingDisplay">0.0</span> / 5.0</p>
+                        <p class="text-xs text-gray-500">(Total <span id="totalRatingCount">0</span> ulasan)</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Keranjang -->
+    <div id="cartModal" class="cart-modal">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl relative">
+                <button onclick="toggleCart()" class="absolute top-4 right-4 text-2xl text-gray-400 hover:text-gray-600">✕</button>
+                <h3 class="text-2xl font-bold text-pink-600 mb-6">Keranjang Belanja</h3>
+                <div id="cartItems" class="space-y-4 max-h-60 overflow-y-auto mb-6"></div>
+                <hr class="mb-4">
+                <div class="flex justify-between font-bold text-lg mb-6">
+                    <span>Total Harga:</span>
+                    <span id="totalPrice">Rp 0</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-green-500 text-white py-3 rounded-full font-bold hover:bg-green-600">Pesan via WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Rating Cepat -->
+    <div id="ratingModal" class="rating-modal">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white w-full max-w-sm rounded-3xl p-8 shadow-2xl text-center">
+                <h3 class="text-2xl font-bold text-pink-600 mb-2">Terima Kasih!</h3>
+                <p class="text-sm text-gray-600 mb-6">Berapa rating untuk pesanan Anda tadi?</p>
+                <div class="star-rating flex justify-center space-x-2 mb-6">
+                    <button onclick="setRating(1)" class="star">★</button>
+                    <button onclick="setRating(2)" class="star">★</button>
+                    <button onclick="setRating(3)" class="star">★</button>
+                    <button onclick="setRating(4)" class="star">★</button>
+                    <button onclick="setRating(5)" class="star">★</button>
+                </div>
+                <button onclick="submitRating()" class="w-full bg-pink-500 text-white py-2 rounded-full font-bold">Kirim Rating</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. DATA STORAGE ---
+        let soldData = JSON.parse(localStorage.getItem('pelangiSales')) || { 'Strawberry': 0, 'Coklat': 0, 'Oreo': 0 };
+        let ratingData = JSON.parse(localStorage.getItem('pelangiRatings')) || { totalStars: 0, count: 0 };
+        let commentsList = JSON.parse(localStorage.getItem('pelangiComments')) || [];
+        
+        // DATA BARU: Rating per Produk
+        let productRatings = JSON.parse(localStorage.getItem('pelangiProductRatings')) || {
+            'Strawberry': { totalStars: 0, count: 0 },
+            'Coklat': { totalStars: 0, count: 0 },
+            'Oreo': { totalStars: 0, count: 0 }
+        };
+
+        let selectedQuickRating = 0;
+        let selectedFormRating = 0;
+        let cart = [];
+
+        // --- 2. UI UPDATERS ---
+        function updateSoldUI() {
+            Object.keys(soldData).forEach(key => {
+                document.getElementById(`sold-count-${key}`).innerText = soldData[key].toLocaleString();
+            });
+        }
+
+        function updateRatingUI() {
+            const avg = ratingData.count > 0 ? (ratingData.totalStars / ratingData.count).toFixed(1) : "0.0";
+            document.getElementById('avgRatingDisplay').innerText = avg;
+            document.getElementById('totalRatingCount').innerText = ratingData.count;
+        }
+
+        function updateProductRatingUI() {
+            Object.keys(productRatings).forEach(product => {
+                const data = productRatings[product];
+                const avg = data.count > 0 ? (data.totalStars / data.count).toFixed(1) : "0.0";
+                document.getElementById(`rating-val-${product}`).innerText = avg;
+                document.getElementById(`rating-count-${product}`).innerText = data.count;
+            });
+        }
+
+        function updateCommentsListUI() {
+            const container = document.getElementById('commentsWrapper');
+            if(commentsList.length === 0) {
+                container.innerHTML = '<p class="text-xs text-gray-400 italic">Belum ada ulasan...</p>';
+                return;
+            }
+            container.innerHTML = commentsList.map(item => `
+                <div class="bg-gray-50 border border-gray-100 p-2.5 rounded-xl text-left text-xs">
+                    <div class="flex justify-between font-semibold text-gray-700">
+                        <span>👤 ${item.name}</span>
+                        <span class="text-amber-500">${'★'.repeat(item.stars)}</span>
+                    </div>
+                    <p class="text-gray-600 mt-1">${item.msg}</p>
+                </div>
+            `).join('');
+        }
+
+        // --- 3. CHART SETUP ---
+        const ctx = document.getElementById('salesChart').getContext('2d');
+        const myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Strawberry', 'Coklat', 'Oreo'],
+                datasets: [{
+                    label: 'Terjual',
+                    data: [soldData['Strawberry'], soldData['Coklat'], soldData['Oreo']],
+                    backgroundColor: ['#2563eb', '#3b82f6', '#60a5fa'],
+                    borderRadius: 10
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                scales: { y: { beginAtZero: true, max: 100 } } 
+            }
+        });
+
+        // --- 4. CART FUNCTIONS ---
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            document.getElementById('cartCount').innerText = cart.length;
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cartItems');
+            const totalElem = document.getElementById('totalPrice');
+            if(cart.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">Kosong...</p>';
+                totalElem.innerText = 'Rp 0';
+                return;
+            }
+            container.innerHTML = cart.map(i => `<div class="flex justify-between text-sm"><span>${i.name}</span><b>Rp ${i.price.toLocaleString()}</b></div>`).join('');
+            totalElem.innerText = 'Rp ' + cart.reduce((s, i) => s + i.price, 0).toLocaleString();
+        }
+
+        function checkout() {
+            if(cart.length === 0) return;
+            cart.forEach(i => soldData[i.name]++);
+            localStorage.setItem('pelangiSales', JSON.stringify(soldData));
+            
+            myChart.data.datasets[0].data = [soldData['Strawberry'], soldData['Coklat'], soldData['Oreo']];
+            myChart.update();
+            updateSoldUI();
+
+            window.open(`https://wa.me/6282141432827?text=Halo,%20saya%20pesan%20eskrim`, '_blank');
+            cart = [];
+            updateCartUI();
+            toggleCart();
+            setTimeout(() => document.getElementById('ratingModal').style.display = 'block', 1000);
+        }
+
+        // --- 5. RATING FUNCTIONS ---
+        function setFormRating(n) {
+            selectedFormRating = n;
+            document.querySelectorAll('.f-star').forEach((s, i) => s.classList.toggle('active', i < n));
+        }
+
+        function setRating(n) {
+            selectedQuickRating = n;
+            document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < n));
+        }
+
+        function submitRating() {
+            if(selectedQuickRating === 0) return;
+            ratingData.totalStars += selectedQuickRating;
+            ratingData.count++;
+            localStorage.setItem('pelangiRatings', JSON.stringify(ratingData));
+            updateRatingUI();
+            document.getElementById('ratingModal').style.display = 'none';
+        }
+
+        function submitFormComment() {
+            const name = document.getElementById('reviewerName').value;
+            const msg = document.getElementById('reviewerComment').value;
+            const product = document.getElementById('productSelect').value;
+
+            if(!name || !msg || selectedFormRating === 0) return alert("Lengkapi data!");
+
+            // Update Global
+            ratingData.totalStars += selectedFormRating;
+            ratingData.count++;
+            localStorage.setItem('pelangiRatings', JSON.stringify(ratingData));
+
+            // Update Per Produk
+            productRatings[product].totalStars += selectedFormRating;
+            productRatings[product].count++;
+            localStorage.setItem('pelangiProductRatings', JSON.stringify(productRatings));
+
+            commentsList.unshift({ name, stars: selectedFormRating, msg: `[${product}] ${msg}` });
+            localStorage.setItem('pelangiComments', JSON.stringify(commentsList));
+
+            updateRatingUI();
+            updateProductRatingUI();
+            updateCommentsListUI();
+            
+            // Reset Form
+            document.getElementById('reviewerName').value = '';
+            document.getElementById('reviewerComment').value = '';
+            setFormRating(0);
+        }
+
+        // --- INIT ---
+        updateSoldUI();
+        updateRatingUI();
+        updateProductRatingUI();
+        updateCommentsListUI();
+        document.getElementById('visitorCount').innerText = (Math.floor(Math.random() * 100) + 1).toLocaleString();
+    </script>
+</body>
+</html>
